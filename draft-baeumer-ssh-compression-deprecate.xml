@@ -85,8 +85,8 @@
       <t>Compression before encryption can reveal information about plaintext
         through the length of the ciphertext. Kelsey described this side channel
         in 2002 <xref target="Kelsey"/>. CRIME subsequently demonstrated the risk
-        for TLS compression, and BREACH demonstrated it for compressed HTTP
-        responses carried over TLS <xref target="Streams"/>.</t>
+        for TLS compression <xref target="CRIME"/>, and BREACH demonstrated it
+        for compressed HTTP responses carried over TLS <xref target="BREACH"/>.</t>
       <t>The SSH Connection Protocol multiplexes logical channels over a
         single transport connection <xref target="RFC4254"/>. SSH transport
         compression operates on packet payloads in each direction and can
@@ -149,10 +149,11 @@
         through which one SSH channel can disclose information about another.
         Encrypted traffic still exposes lengths and timing, which can reveal
         information about an interactive session.</t>
-      <t>An application that compresses data before passing it to SSH can
-        introduce the same length side channel within its own data. Such an
-        application should keep secrets and attacker-controlled input in
-        separate compression contexts or leave the data uncompressed.</t>
+      <t>Application-level compression can still leak information about
+        plaintext through ciphertext lengths, even when confined to a single
+        SSH channel. Applications should therefore assess whether the resulting
+        length leakage is acceptable and avoid compressing sensitive data when
+        it is not.</t>
     </section>
 
     <section anchor="IANA">
@@ -174,6 +175,24 @@
       <references>
         <name>Informative References</name>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4254.xml"/>
+        <reference anchor="BREACH" target="https://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf">
+          <front>
+            <title>BREACH: Reviving the CRIME Attack</title>
+            <author initials="Y." surname="Gluck"/>
+            <author initials="N." surname="Harris"/>
+            <author initials="A." surname="Prado"/>
+            <date year="2013" month="July" day="12"/>
+          </front>
+        </reference>
+        <reference anchor="CRIME">
+          <front>
+            <title>The CRIME Attack</title>
+            <author initials="J." surname="Rizzo"/>
+            <author initials="T." surname="Duong"/>
+            <date year="2012" month="September"/>
+          </front>
+          <refcontent>Ekoparty Security Conference</refcontent>
+        </reference>
         <reference anchor="Kelsey">
           <front>
             <title>Compression and Information Leakage of Plaintext</title>
