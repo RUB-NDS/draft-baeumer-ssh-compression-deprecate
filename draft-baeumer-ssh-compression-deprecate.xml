@@ -54,7 +54,8 @@
     </author>
 
     <date year="2026" month="December" day="9"/>
-
+    <area>General</area>
+    <workgroup>Internet Engineering Task Force</workgroup>
 
     <keyword>ssh</keyword>
     <keyword>zlib</keyword>
@@ -84,9 +85,9 @@
       <name>Introduction</name>
       <t>Compression before encryption can reveal information about plaintext
         through the length of the ciphertext. Kelsey described this side channel
-        in 2002 <xref target="Kelsey"/>. CRIME subsequently demonstrated the risk
-        for TLS compression <xref target="CRIME"/>, and BREACH demonstrated it
-        for compressed HTTP responses carried over TLS <xref target="BREACH"/>.</t>
+        in 2002 <xref target="Kel02"/>. CRIME subsequently demonstrated the risk
+        for TLS compression <xref target="RD12"/>, and BREACH demonstrated it
+        for compressed HTTP responses carried over TLS <xref target="GHP13"/>.</t>
       <t>The SSH Connection Protocol multiplexes logical channels over a
         single transport connection <xref target="RFC4254"/>. SSH transport
         compression operates on packet payloads in each direction and can
@@ -95,7 +96,7 @@
         B&auml;umer and Brinkmann showed that an attacker who can influence data
         on one channel and observe encrypted traffic lengths can recover
         secrets carried on another channel in the same direction
-        <xref target="Streams"/>.</t>
+        <xref target="BB26"/>.</t>
       <t>The transport has no indication of which bytes an application
         considers secret or which inputs an attacker can influence. This
         document updates <xref target="RFC4253"/> and <xref target="RFC8308"/>
@@ -112,7 +113,7 @@
       </section>
     </section>
 
-    <section anchor="transport">
+    <section>
       <name>Deprecation of SSH Transport Compression</name>
       <t>This document updates Sections 6.2 and 7.1 of <xref target="RFC4253"/>.
         SSH clients and servers MUST NOT use transport layer compression in
@@ -129,7 +130,7 @@
         for failure to agree on a compression algorithm in RFC 4253.</t>
     </section>
 
-    <section anchor="delayed">
+    <section>
       <name>Deprecation of the delay-compression Extension</name>
       <t>This document updates Section 3.2 of <xref target="RFC8308"/>.
         Clients and servers MUST NOT include "delay-compression" in any
@@ -175,7 +176,7 @@
       <references>
         <name>Informative References</name>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4254.xml"/>
-        <reference anchor="BREACH" target="https://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf">
+        <reference anchor="GHP13" target="https://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf">
           <front>
             <title>BREACH: Reviving the CRIME Attack</title>
             <author initials="Y." surname="Gluck"/>
@@ -184,7 +185,7 @@
             <date year="2013" month="July" day="12"/>
           </front>
         </reference>
-        <reference anchor="CRIME">
+        <reference anchor="RD12">
           <front>
             <title>The CRIME Attack</title>
             <author initials="J." surname="Rizzo"/>
@@ -193,20 +194,20 @@
           </front>
           <refcontent>Ekoparty Security Conference</refcontent>
         </reference>
-        <reference anchor="Kelsey">
+        <reference anchor="Kel02">
           <front>
             <title>Compression and Information Leakage of Plaintext</title>
             <author initials="J." surname="Kelsey"/>
-            <date year="2002"/>
+            <date year="2002" month="July" day="12"/>
           </front>
           <seriesInfo name="DOI" value="10.1007/3-540-45661-9_21"/>
         </reference>
-        <reference anchor="Streams">
+        <reference anchor="BB26">
           <front>
             <title>Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels</title>
             <author initials="F." surname="B&auml;umer" asciiSurname="Baeumer"/>
             <author initials="M." surname="Brinkmann"/>
-            <date year="2026" month="November"/>
+            <date year="2026" month="November" day="14"/>
           </front>
           <seriesInfo name="DOI" value="10.1145/3830454.3846537"/>
         </reference>
