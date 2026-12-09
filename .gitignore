@@ -1,0 +1,4 @@
+.venv
+*.html
+*.txt
+!requirements.txt

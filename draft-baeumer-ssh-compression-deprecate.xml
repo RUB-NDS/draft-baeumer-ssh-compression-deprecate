@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-model href="rfc7991bis.rnc"?>
+<!-- <?xml-stylesheet type="text/xsl" href="rfc2629.xslt" ?> -->
+<!DOCTYPE rfc [
+  <!ENTITY nbsp    "&#160;">
+  <!ENTITY zwsp   "&#8203;">
+  <!ENTITY nbhy   "&#8209;">
+  <!ENTITY wj     "&#8288;">
+  <!ENTITY auml    "&#228;">
+  <!ENTITY szlig   "&#223;">
+]>
+
+<rfc
+  xmlns:xi="http://www.w3.org/2001/XInclude"
+  category="bcp"
+  consensus="true"
+  docName="draft-baeumer-ssh-compression-deprecate-00"
+  ipr="trust200902"
+  obsoletes=""
+  sortRefs="true"
+  submissionType="IETF"
+  updates="4253,8308"
+  xml:lang="en"
+  version="3">
+
+  <front>
+    <title abbrev="Deprecating Compression in SSH">Deprecating Transport Layer Protocol Compression in Secure Shell (SSH)</title>
+
+    <seriesInfo name="Internet-Draft" value="draft-baeumer-ssh-compression-deprecate-00"/>
+
+    <author fullname="Fabian B&auml;umer" asciiFullname="Fabian Baeumer" initials="F." surname="B&auml;umer" asciiSurname="Baeumer">
+      <organization>Ruhr University Bochum</organization>
+      <address>
+        <postal>
+          <street>Universit&auml;tsstra&szlig;e 150</street>
+          <city>Bochum</city>
+          <code>44801</code>
+          <country>DE</country>
+        </postal>
+        <email>fabian.baeumer@rub.de</email>
+      </address>
+    </author>
+    <author fullname="Marcus Brinkmann" initials="M." surname="Brinkmann">
+      <organization>Ruhr University Bochum</organization>
+      <address>
+        <postal>
+          <street>Universit&auml;tsstra&szlig;e 150</street>
+          <city>Bochum</city>
+          <code>44801</code>
+          <country>DE</country>
+        </postal>
+        <email>marcus.brinkmann@rub.de</email>
+      </address>
+    </author>
+
+    <date year="2026" month="December" day="9"/>
+
+
+    <keyword>ssh</keyword>
+    <keyword>zlib</keyword>
+    <keyword>compression</keyword>
+    <keyword>deprecation</keyword>
+
+    <abstract>
+      <t>This document updates RFC 4253 to deprecate the use of compression in
+        the Secure Shell (SSH) Transport Layer Protocol. Compression at this
+        layer can introduce side channels that allow an attacker to infer
+        information about the plaintext through differences in observed packet
+        lengths. This document also updates RFC 8308 by deprecating the
+        delay-compression extension.
+      </t>
+
+      <t>Where compression is needed by an application, this document recommends
+        confining compression to application data for which the application
+        can separate secrets from attacker-controlled input.
+      </t>
+    </abstract>
+
+  </front>
+
+  <middle>
+
+    <section>
+      <name>Introduction</name>
+      <t>Compression before encryption can reveal information about plaintext
+        through the length of the ciphertext. Kelsey described this side channel
+        in 2002 <xref target="Kelsey"/>. CRIME subsequently demonstrated the risk
+        for TLS compression, and BREACH demonstrated it for compressed HTTP
+        responses carried over TLS <xref target="Streams"/>.</t>
+      <t>The SSH Connection Protocol multiplexes logical channels over a
+        single transport connection <xref target="RFC4254"/>. SSH transport
+        compression operates on packet payloads in each direction and can
+        retain state across packets. Data from a forwarded port can therefore
+        share compression state with data from an interactive shell.
+        B&auml;umer and Brinkmann showed that an attacker who can influence data
+        on one channel and observe encrypted traffic lengths can recover
+        secrets carried on another channel in the same direction
+        <xref target="Streams"/>.</t>
+      <t>The transport has no indication of which bytes an application
+        considers secret or which inputs an attacker can influence. This
+        document updates <xref target="RFC4253"/> and <xref target="RFC8308"/>
+        to deprecate compression throughout the SSH transport.</t>
+
+      <section>
+        <name>Requirements Language</name>
+        <t>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL",
+          "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT
+          RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
+          interpreted as described in BCP 14 <xref target="RFC2119"/>
+          <xref target="RFC8174"/> when, and only when, they appear in
+          all capitals, as shown here.</t>
+      </section>
+    </section>
+
+    <section anchor="transport">
+      <name>Deprecation of SSH Transport Compression</name>
+      <t>This document updates Sections 6.2 and 7.1 of <xref target="RFC4253"/>.
+        SSH clients and servers MUST NOT use transport layer compression in
+        either direction at any point in a connection. This requirement also
+        applies to methods that defer compression until after authentication.</t>
+      <t>In every SSH_MSG_KEXINIT message, including during key re-exchange,
+        the sender MUST set each of the compression_algorithms_client_to_server
+        and compression_algorithms_server_to_client name-lists to the single
+        name "none". RFC 4253 already requires support for "none", which leaves
+        the packet payload uncompressed.</t>
+      <t>A peer can offer additional names. If its list includes "none" in
+        each direction, ordinary algorithm negotiation selects "none" in both.
+        If either list omits "none", the parties MUST disconnect as specified
+        for failure to agree on a compression algorithm in RFC 4253.</t>
+    </section>
+
+    <section anchor="delayed">
+      <name>Deprecation of the delay-compression Extension</name>
+      <t>This document updates Section 3.2 of <xref target="RFC8308"/>.
+        Clients and servers MUST NOT include "delay-compression" in any
+        SSH_MSG_EXT_INFO message, regardless of peer software version.
+        A recipient MUST ignore "delay-compression" if a peer advertises it.
+        Other extensions in the same message are processed normally.</t>
+      <t>The extension requires both parties to advertise it. Consequently,
+        a client MUST NOT send SSH_MSG_NEWCOMPRESS, and receipt of that
+        message MUST NOT activate compression. Deferring compression until
+        authentication succeeds would still expose traffic on channels opened
+        after authentication.</t>
+    </section>
+
+    <section anchor="Security">
+      <name>Security Considerations</name>
+      <t>Disabling transport compression removes the shared compression state
+        through which one SSH channel can disclose information about another.
+        Encrypted traffic still exposes lengths and timing, which can reveal
+        information about an interactive session.</t>
+      <t>An application that compresses data before passing it to SSH can
+        introduce the same length side channel within its own data. Such an
+        application should keep secrets and attacker-controlled input in
+        separate compression contexts or leave the data uncompressed.</t>
+    </section>
+
+    <section anchor="IANA">
+      <name>IANA Considerations</name>
+      <t>This document requests no IANA actions.</t>
+    </section>
+  </middle>
+
+  <back>
+    <references>
+      <name>References</name>
+      <references>
+        <name>Normative References</name>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4253.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8174.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8308.xml"/>
+      </references>
+      <references>
+        <name>Informative References</name>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4254.xml"/>
+        <reference anchor="Kelsey">
+          <front>
+            <title>Compression and Information Leakage of Plaintext</title>
+            <author initials="J." surname="Kelsey"/>
+            <date year="2002"/>
+          </front>
+          <seriesInfo name="DOI" value="10.1007/3-540-45661-9_21"/>
+        </reference>
+        <reference anchor="Streams">
+          <front>
+            <title>Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels</title>
+            <author initials="F." surname="B&auml;umer" asciiSurname="Baeumer"/>
+            <author initials="M." surname="Brinkmann"/>
+            <date year="2026" month="November"/>
+          </front>
+          <seriesInfo name="DOI" value="10.1145/3830454.3846537"/>
+        </reference>
+      </references>
+    </references>
+  </back>
+</rfc>
